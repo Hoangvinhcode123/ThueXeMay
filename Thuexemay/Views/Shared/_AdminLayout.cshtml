@@ -1,0 +1,261 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    var userDisplayName = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Admin";
+    var path = Context.Request.Path.Value ?? "";
+
+    string IsActive(string segment) => path.Contains(segment) ? "active" : "";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Admin") — MotoRent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --font-body:    'DM Sans', sans-serif;
+            --font-display: 'DM Serif Display', serif;
+            --c-bg:         #F4F3EF;
+            --c-surface:    #FFFFFF;
+            --c-border:     #E8E6E0;
+            --c-border-md:  #D4D0C8;
+            --c-ink:        #18181B;
+            --c-ink-2:      #52525B;
+            --c-ink-3:      #A1A1AA;
+            --c-accent:     #1A1A2E;
+            --c-blue:       #2563EB;
+            --c-blue-light: #EFF6FF;
+            --c-green:      #16A34A;
+            --c-green-light:#F0FDF4;
+            --c-amber:      #D97706;
+            --c-amber-light:#FFFBEB;
+            --c-red:        #DC2626;
+            --c-red-light:  #FEF2F2;
+            --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-pill:999px;
+            --sidebar-w:220px;
+            --topbar-h:52px;
+        }
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        html { font-size:15px; }
+        body { font-family:var(--font-body); background:var(--c-bg); color:var(--c-ink); -webkit-font-smoothing:antialiased; display:flex; min-height:100vh; }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar {
+            width: var(--sidebar-w); flex-shrink:0;
+            background: var(--c-surface); border-right: 1px solid var(--c-border);
+            display: flex; flex-direction: column;
+            position: fixed; top:0; left:0; bottom:0;
+            overflow-y: auto;
+        }
+        .sb-header {
+            padding: 1.25rem 1rem 1rem;
+            border-bottom: 1px solid var(--c-border);
+        }
+        .sb-logo {
+            display: flex; align-items: center; gap: 8px;
+            font-size: .9375rem; font-weight: 600; color: var(--c-ink);
+            text-decoration: none;
+        }
+        .sb-logo-icon {
+            width: 28px; height: 28px; border-radius: 6px;
+            background: var(--c-accent); display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 12px; flex-shrink: 0;
+        }
+        .sb-label {
+            padding: 1.25rem 1rem .375rem;
+            font-size: .625rem; font-weight: 600; color: var(--c-ink-3);
+            text-transform: uppercase; letter-spacing: .1em;
+        }
+        .sb-nav { padding: .375rem .625rem; flex: 1; }
+        .sb-link {
+            display: flex; align-items: center; gap: 9px;
+            padding: 7px 10px; border-radius: var(--radius-md);
+            font-size: .875rem; color: var(--c-ink-2);
+            text-decoration: none; transition: all .15s;
+            margin-bottom: 1px;
+        }
+        .sb-link i { font-size: 14px; width: 16px; text-align: center; flex-shrink:0; }
+        .sb-link:hover { background: var(--c-bg); color: var(--c-ink); }
+        .sb-link.active { background: var(--c-bg); color: var(--c-ink); font-weight: 500; }
+        .sb-link.active i { color: var(--c-ink); }
+        .sb-footer {
+            padding: 1rem .625rem;
+            border-top: 1px solid var(--c-border);
+        }
+        .sb-user {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 10px; border-radius: var(--radius-md);
+        }
+        .sb-avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--c-accent); color: #fff; font-size: 11px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; flex-shrink:0;
+        }
+        .sb-user-name { font-size: .8125rem; font-weight: 500; }
+        .sb-user-role { font-size: .6875rem; color: var(--c-ink-3); }
+
+        /* ---- MAIN ---- */
+        .main-wrap { margin-left: var(--sidebar-w); flex:1; min-width:0; }
+        .topbar {
+            height: var(--topbar-h); background: var(--c-surface);
+            border-bottom: 1px solid var(--c-border);
+            display: flex; align-items: center; padding: 0 1.5rem;
+            gap: 1rem; position: sticky; top:0; z-index:50;
+        }
+        .topbar-breadcrumb {
+            display: flex; align-items: center; gap: .5rem;
+            font-size: .8125rem; color: var(--c-ink-3);
+        }
+        .topbar-breadcrumb span { color: var(--c-ink); font-weight: 500; }
+        .topbar-right { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+        .main-content { padding: 1.75rem; }
+
+        /* ---- Shared utility ---- */
+        a { color: inherit; text-decoration:none; }
+        .btn {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:7px 16px; border-radius:var(--radius-md);
+            font-size:.875rem; font-weight:500; cursor:pointer;
+            border:1px solid transparent; transition:all .15s; white-space:nowrap;
+        }
+        .btn-primary { background:var(--c-accent); color:#fff; border-color:var(--c-accent); }
+        .btn-primary:hover { opacity:.9; }
+        .btn-outline { background:transparent; color:var(--c-ink); border-color:var(--c-border-md); }
+        .btn-outline:hover { background:var(--c-bg); }
+        .btn-ghost { background:transparent; color:var(--c-ink-2); border-color:transparent; }
+        .btn-ghost:hover { background:var(--c-bg); color:var(--c-ink); }
+        .btn-danger { background:var(--c-red); color:#fff; }
+        .btn-sm { padding:5px 11px; font-size:.8125rem; }
+        .card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-xl); padding:1.5rem; }
+        .stat-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:1rem; }
+        .stat-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-lg); padding:1.25rem; }
+        .stat-label { font-size:.6875rem; font-weight:600; color:var(--c-ink-3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.625rem; }
+        .stat-value { font-size:1.875rem; font-weight:300; letter-spacing:-.04em; line-height:1; }
+        .stat-meta { font-size:.75rem; color:var(--c-ink-3); margin-top:.375rem; }
+        .table-wrap { overflow-x:auto; border-radius:var(--radius-lg); border:1px solid var(--c-border); }
+        .table { width:100%; border-collapse:collapse; font-size:.875rem; }
+        .table thead th { background:var(--c-bg); padding:9px 14px; text-align:left; font-size:.75rem; font-weight:600; color:var(--c-ink-3); text-transform:uppercase; letter-spacing:.06em; border-bottom:1px solid var(--c-border); white-space:nowrap; }
+        .table tbody td { padding:12px 14px; border-bottom:1px solid var(--c-border); }
+        .table tbody tr:last-child td { border-bottom:none; }
+        .table tbody tr:hover { background:var(--c-bg); }
+        .badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:var(--radius-pill); font-size:.6875rem; font-weight:600; letter-spacing:.02em; }
+        .badge-blue   { background: var(--c-blue-light); color: #1D4ED8; }
+        .badge-green  { background: var(--c-green-light); color: #15803D; }
+        .badge-amber  { background: var(--c-amber-light); color: #B45309; }
+        .badge-red    { background: var(--c-red-light); color: #B91C1C; }
+        .badge-gray   { background: var(--c-bg); color: var(--c-ink-2); border: 1px solid var(--c-border); }
+
+        /* TOAST */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { min-width: 280px; background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius-lg); box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 12px 16px; display: flex; align-items: flex-start; gap: 12px; pointer-events: auto; animation: toast-in .3s ease; }
+        @@keyframes toast-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast.fade-out { transform: translateX(100%); opacity: 0; transition: all .4s ease; }
+        .toast-icon { font-size: 1.1rem; }
+        .toast-success .toast-icon { color: var(--c-green); }
+        .toast-error .toast-icon { color: var(--c-red); }
+        .toast-content { flex: 1; }
+        .toast-title { font-size: .8125rem; font-weight: 600; margin-bottom: 2px; }
+        .toast-msg { font-size: .75rem; color: var(--c-ink-2); line-height: 1.4; }
+        .form-group { display:flex; flex-direction:column; gap:5px; }
+        .form-label { font-size:.8125rem; font-weight:500; color:var(--c-ink-2); }
+        .form-control, .form-select {
+            width:100%; padding:8px 12px; border:1px solid var(--c-border-md);
+            border-radius:var(--radius-md); background:var(--c-surface); color:var(--c-ink);
+            font-size:.9375rem; font-family:inherit; outline:none; transition:.15s;
+        }
+        .form-control:focus, .form-select:focus { border-color:var(--c-blue); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+        .divider { border:none; border-top:1px solid var(--c-border); margin:1.25rem 0; }
+        .page-title { font-family:var(--font-display); font-size:1.5rem; letter-spacing:-.02em; color:var(--c-ink); }
+        .page-sub { font-size:.875rem; color:var(--c-ink-2); margin-top:.25rem; }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sb-header">
+        <a class="sb-logo" href="/Xe/TrangChu">
+            <div class="sb-logo-icon"><i class="fa-solid fa-motorcycle"></i></div>
+            GoMoTo
+        </a>
+    </div>
+
+    <div class="sb-nav">
+        <div class="sb-label">Tổng quan</div>
+        <a class="sb-link @IsActive("Admin/Dashboard")" href="/Admin/Dashboard">
+            <i class="fa-solid fa-chart-simple"></i> Dashboard
+        </a>
+
+        <div class="sb-label" style="margin-top:.75rem;">Quản lý</div>
+        <a class="sb-link @IsActive("Admin/DonDatXe")" href="/Admin/DonDatXe">
+            <i class="fa-solid fa-clipboard-list"></i> Đơn thuê xe
+        </a>
+        <a class="sb-link @IsActive("Admin/QuanLyXe")" href="/Admin/QuanLyXe">
+            <i class="fa-solid fa-motorcycle"></i> Kho xe
+        </a>
+        <a class="sb-link @IsActive("User")" href="/User/Index">
+            <i class="fa-solid fa-users"></i> Người dùng
+        </a>
+
+        <div class="sb-label" style="margin-top:.75rem;">Hệ thống</div>
+        <a class="sb-link" href="/Xe/TrangChu" target="_blank">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem website
+        </a>
+    </div>
+
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="sb-avatar">@(userDisplayName?.Length > 0 ? userDisplayName[0].ToString().ToUpper() : "A")</div>
+            <div>
+                <div class="sb-user-name">@userDisplayName</div>
+                <div class="sb-user-role">Administrator</div>
+            </div>
+        </div>
+        <a href="/Auth/Logout" class="btn btn-ghost btn-sm" style="width:100%; margin-top:.375rem; justify-content:center;">
+            <i class="fa-solid fa-right-from-bracket" style="font-size:12px;"></i>
+            Đăng xuất
+        </a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrap">
+    <header class="topbar">
+        <div class="topbar-breadcrumb">
+            Admin /
+            <span>@(ViewData["Title"] ?? "Dashboard")</span>
+        </div>
+        <div class="topbar-right">
+            <a class="btn btn-outline btn-sm" href="/DonDatXe/Create">
+                <i class="fa-solid fa-plus" style="font-size:11px;"></i>
+                Thêm đơn
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+</div>
+
+@await RenderSectionAsync("Scripts", required: false)
+<script>
+    document.querySelectorAll('.toast').forEach(toast => {
+        setTimeout(() => {
+            toast.classList.add('fade-out');
+            setTimeout(() => toast.remove(), 500);
+        }, 5000);
+    });
+</script>
+</body>
+</html>

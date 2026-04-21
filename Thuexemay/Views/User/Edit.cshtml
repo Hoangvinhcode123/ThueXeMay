@@ -1,0 +1,67 @@
+@model Thuexemay.Models.User
+@{
+    ViewData["Title"] = "Chỉnh sửa người dùng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h1 class="page-title">Chỉnh sửa người dùng</h1>
+        <p class="page-sub">Cập nhật thông tin tài khoản cho <strong>@Model.Ten</strong></p>
+    </div>
+
+    <div class="card">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Họ và tên</label>
+                <input asp-for="Ten" class="form-control" placeholder="Nhập tên người dùng" required />
+                <span asp-validation-for="Ten" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="example@email.com" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Số điện thoại</label>
+                <input asp-for="SDT" class="form-control" placeholder="0123 456 789" />
+                <span asp-validation-for="SDT" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small">Vai trò</label>
+                    <select asp-for="Role" class="form-select">
+                        <option value="User">Người dùng (User)</option>
+                        <option value="Admin">Quản trị viên (Admin)</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold small">Trạng thái</label>
+                    <select asp-for="IsActive" class="form-select">
+                        <option value="true">Đang hoạt động</option>
+                        <option value="false">Đã khóa</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold small">Mật khẩu mới (Để trống nếu không đổi)</label>
+                <input type="password" name="newPassword" class="form-control" placeholder="••••••••" />
+                <div class="form-text small text-muted">Nhập mật khẩu mới nếu bạn muốn đặt lại cho người dùng này.</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex; justify-content:flex-end; gap:12px;">
+                <a asp-action="Index" class="btn btn-outline">Hủy bỏ</a>
+                <button type="submit" class="btn btn-primary px-4">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>

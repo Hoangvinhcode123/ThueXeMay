@@ -1,0 +1,123 @@
+@using Thuexemay.DesignPatterns
+@model List<Thuexemay.Models.XeMay>
+@{
+    ViewData["Title"] = "Bảng giá — GoMoTo";
+}
+
+@section Styles {
+<style>
+    .pricing-header {
+        padding: 4rem 2rem; background: var(--c-surface);
+        border-bottom: 1px solid var(--c-border);
+        text-align: center;
+    }
+    .pricing-title { font-family: var(--font-display); font-size: 3rem; letter-spacing: -.02em; color: var(--c-ink); }
+    .pricing-desc { font-size: 1rem; color: var(--c-ink-2); margin-top: .75rem; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+
+    .pricing-section { max-width: 1000px; margin: 0 auto; padding: 4rem 2rem; }
+
+    /* DECORATOR ALERT */
+    .pricing-alert {
+        background: var(--c-blue-light); border: 1px solid var(--c-blue);
+        border-radius: var(--radius-xl); padding: 1.5rem; margin-bottom: 3rem;
+        display: flex; align-items: center; gap: 1rem;
+        color: #1E40AF;
+    }
+    .pricing-alert i { font-size: 1.5rem; }
+    .pricing-alert-text { font-size: .9375rem; font-weight: 500; }
+
+    /* TABLE */
+    .price-card {
+        background: var(--c-surface); border: 1px solid var(--c-border);
+        border-radius: var(--radius-xl); overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+    .price-table { width: 100%; border-collapse: collapse; }
+    .price-table th { 
+        background: var(--c-bg); padding: 1rem 1.5rem; 
+        text-align: left; font-size: .75rem; font-weight: 600; 
+        color: var(--c-ink-3); text-transform: uppercase; letter-spacing: .08em;
+        border-bottom: 1px solid var(--c-border);
+    }
+    .price-table td { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--c-border); font-size: .9375rem; }
+    .price-table tr:last-child td { border-bottom: none; }
+    .price-table tr:hover { background: var(--c-bg); }
+
+    .xe-name { font-weight: 600; color: var(--c-ink); }
+    .xe-price { font-weight: 700; color: var(--c-blue); font-variant-numeric: tabular-nums; }
+    .xe-status { white-space: nowrap; }
+
+</style>
+}
+
+<header class="pricing-header">
+    <h1 class="pricing-title">Bảng giá <em>Minh bạch</em></h1>
+    <p class="pricing-desc">
+        Chúng tôi cung cấp giá thuê cạnh tranh, không phí ẩn. 
+        Mọi chiếc xe đều được bảo trì định kỳ và sẵn sàng cho hành trình của bạn.
+    </p>
+</header>
+
+<div class="pricing-section">
+
+    <!-- DECORATOR LOGIC -->
+    @{
+        IXeDV dv = new XeCoBan();
+        dv = new BaoHiem(dv);
+    }
+
+    <div class="pricing-alert">
+        <i class="fa-solid fa-shield-check"></i>
+        <div class="pricing-alert-text">
+            Mọi dịch vụ đã bao gồm bảo hiểm cơ bản. 
+            Giá tham khảo gói cao cấp (Decorator): <strong>@String.Format("{0:N0}", dv.Cost()) VNĐ</strong>
+        </div>
+    </div>
+
+    <div class="price-card">
+        <table class="price-table">
+            <thead>
+                <tr>
+                    <th>Dòng xe</th>
+                    <th>Giá thuê / ngày</th>
+                    <th>Trạng thái</th>
+                    <th>Ghi chú</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var xe in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="xe-name">@xe.TenXe</div>
+                                <div style="font-size:.75rem; color:var(--c-ink-3);">ID #@xe.Id</div>
+                            </td>
+                            <td class="xe-price">@String.Format("{0:N0}", xe.GiaTheoNgay) VNĐ</td>
+                            <td class="xe-status">
+                                <span class="badge badge-green">Sẵn sàng</span>
+                            </td>
+                            <td style="color:var(--c-ink-2); font-size:.875rem;">Đã bao gồm bảo hiểm</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:3rem; color:var(--c-ink-3);">
+                            Đang cập nhật dữ liệu bảng giá...
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top:2.5rem; text-align:center;">
+        <p style="font-size:.875rem; color:var(--c-ink-2); margin-bottom:1.25rem;">Bạn tìm thấy lựa chọn ưng ý?</p>
+        <a class="btn btn-primary btn-lg" asp-controller="Xe" asp-action="DanhSach">
+            Đặt xe ngay
+        </a>
+    </div>
+</div>

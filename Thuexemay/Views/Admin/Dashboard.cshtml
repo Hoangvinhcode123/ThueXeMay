@@ -1,0 +1,154 @@
+@using Thuexemay.Models
+@model Thuexemay.Models.AdminViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1.75rem; gap:1rem; flex-wrap:wrap;">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Tổng quan hoạt động hệ thống — @DateTime.Now.ToString("dd/MM/yyyy")</p>
+    </div>
+    <a class="btn btn-primary" asp-action="QuanLyXe">
+        <i class="fa-solid fa-plus" style="font-size:12px;"></i>
+        Quản lý kho xe
+    </a>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stat-grid" style="margin-bottom:1.5rem;">
+    <div class="stat-card">
+        <div class="stat-label">Người dùng</div>
+        <div class="stat-value">@ViewBag.CountUsers</div>
+        <div class="stat-meta">Tài khoản đã đăng ký</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Xe máy</div>
+        <div class="stat-value">@ViewBag.CountXeMays</div>
+        <div class="stat-meta">Trong kho</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Đơn thuê</div>
+        <div class="stat-value">@ViewBag.CountDon</div>
+        <div class="stat-meta">Tổng cộng</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Doanh thu</div>
+        <div class="stat-value" style="font-size:1.25rem;">
+            @String.Format("{0:N0}", ViewBag.CountThongKe)
+        </div>
+        <div class="stat-meta">VNĐ (ước tính)</div>
+    </div>
+</div>
+
+<!-- RECENT ORDERS -->
+<div class="card" style="padding:0; overflow:hidden;">
+    <div style="padding:1.25rem 1.5rem; border-bottom:1px solid var(--c-border); display:flex; align-items:center; justify-content:space-between;">
+        <div>
+            <div style="font-size:.9375rem; font-weight:600;">Đơn thuê gần nhất</div>
+            <div style="font-size:.75rem; color:var(--c-ink-3); margin-top:2px;">10 đơn mới nhất</div>
+        </div>
+        <a class="btn btn-outline btn-sm" asp-action="DonDatXe">Xem tất cả</a>
+    </div>
+
+    <div class="table-wrap" style="border:none; border-radius:0;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Khách hàng</th>
+                    <th>Xe</th>
+                    <th>SĐT</th>
+                    <th>Giá</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DonDatXes.Any())
+                {
+                    @foreach (var don in Model.DonDatXes.Take(10))
+                    {
+                        var badgeClass = don.TrangThai switch {
+                            TrangThaiDon.DaDuyet => "badge-green",
+                            TrangThaiDon.DangThue => "badge-blue",
+                            TrangThaiDon.DaTra   => "badge-gray",
+                            TrangThaiDon.DaHuy   => "badge-red",
+                            _           => "badge-amber"
+                        };
+                        <tr>
+                            <td style="color:var(--c-ink-3); font-variant-numeric:tabular-nums;">#@don.Id</td>
+                            <td style="font-weight:500;">@don.TenKhach</td>
+                            <td style="color:var(--c-ink-2);">@(don.XeMay?.TenXe ?? "-")</td>
+                            <td style="color:var(--c-ink-2); font-variant-numeric:tabular-nums;">@don.SDT</td>
+                            <td style="font-variant-numeric:tabular-nums; white-space:nowrap;">
+                                @String.Format("{0:N0}", don.XeMay?.GiaTheoNgay ?? 0) đ
+                            </td>
+                            <td><span class="badge @badgeClass">@don.TrangThai</span></td>
+                            <td>
+                                <a class="btn btn-ghost btn-sm" asp-action="ChiTietDon" asp-route-id="@don.Id">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:2rem; color:var(--c-ink-3);">
+                            Chưa có đơn thuê nào.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- BOTTOM GRID -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-top:1.25rem;">
+    <!-- Xe gần đây -->
+    <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:1.25rem 1.5rem; border-bottom:1px solid var(--c-border); display:flex; align-items:center; justify-content:space-between;">
+            <div style="font-size:.9375rem; font-weight:600;">Kho xe</div>
+            <a class="btn btn-outline btn-sm" asp-action="QuanLyXe">Quản lý</a>
+        </div>
+        @foreach (var xe in Model.XeMays.Take(5))
+        {
+            <div style="display:flex; align-items:center; gap:12px; padding:10px 1.5rem; border-bottom:1px solid var(--c-border);">
+                <div style="width:40px; height:40px; border-radius:8px; background:var(--c-bg); overflow:hidden; flex-shrink:0;">
+                    <img src="@Url.Content(xe.HinhAnh)" alt="@xe.TenXe" onerror="this.src='/img/default-xe.jpg'"
+                         style="width:100%; height:100%; object-fit:cover;" />
+                </div>
+                <div style="flex:1; min-width:0;">
+                    <div style="font-size:.875rem; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@xe.TenXe</div>
+                    <div style="font-size:.75rem; color:var(--c-ink-3);">ID #@xe.Id</div>
+                </div>
+                <div style="font-size:.8125rem; font-weight:500; color:var(--c-ink-2); white-space:nowrap;">
+                    @String.Format("{0:N0}", xe.GiaTheoNgay)đ
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Người dùng -->
+    <div class="card" style="padding:0; overflow:hidden;">
+        <div style="padding:1.25rem 1.5rem; border-bottom:1px solid var(--c-border); display:flex; align-items:center; justify-content:space-between;">
+            <div style="font-size:.9375rem; font-weight:600;">Người dùng</div>
+            <a class="btn btn-outline btn-sm" href="/User">Quản lý</a>
+        </div>
+        @foreach (var u in Model.Users.Take(6))
+        {
+            <div style="display:flex; align-items:center; gap:12px; padding:10px 1.5rem; border-bottom:1px solid var(--c-border);">
+                <div style="width:32px; height:32px; border-radius:50%; background:var(--c-accent); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:#fff; flex-shrink:0;">
+                    @(u.Ten?.Length > 0 ? u.Ten[0].ToString().ToUpper() : "U")
+                </div>
+                <div style="flex:1;">
+                    <div style="font-size:.875rem; font-weight:500;">@u.Ten</div>
+                    <div style="font-size:.75rem; color:var(--c-ink-3);">@u.Email</div>
+                </div>
+                <span class="badge @(u.Role == "Admin" ? "badge-blue" : "badge-gray")">@u.Role</span>
+            </div>
+        }
+    </div>
+</div>

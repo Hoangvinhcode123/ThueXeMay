@@ -1,0 +1,107 @@
+@using Thuexemay.Models
+@using Thuexemay.Models.ViewModels
+@model TraCuuDonViewModel
+@{
+    ViewData["Title"] = "Tra cứu đơn";
+}
+
+@section Styles {
+<style>
+    .tracuu-wrap { max-width: 680px; margin: 3rem auto; padding: 0 1.5rem; }
+    .tracuu-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-xl); padding: 2rem; }
+    .result-card {
+        background: var(--c-surface); border: 1px solid var(--c-border);
+        border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+        margin-bottom: .875rem;
+    }
+    .result-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .5rem; }
+    .result-label { font-size: .75rem; color: var(--c-ink-3); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+    .result-value { font-size: .9375rem; font-weight: 500; color: var(--c-ink); }
+</style>
+}
+
+<div class="tracuu-wrap">
+    <div style="margin-bottom:2rem; text-align:center;">
+        <h1 style="font-family:var(--font-display); font-size:2rem; letter-spacing:-.02em; margin-bottom:.5rem;">Tra cứu đơn thuê</h1>
+        <p style="color:var(--c-ink-2); font-size:.9375rem;">Nhập <strong>Số điện thoại</strong> hoặc <strong>Mã đơn hàng</strong> để xem trạng thái.</p>
+    </div>
+
+    <div class="tracuu-card">
+        <form method="get" asp-action="TraCuuDon" style="display:flex; gap:.75rem; align-items:flex-end;">
+            <div class="form-group" style="flex:1;">
+                <label class="form-label">Thông tin tra cứu</label>
+                <input type="text" name="sdt" value="@Model.SDT" class="form-control"
+                       placeholder="Nhập SĐT hoặc Mã đơn (VD: #105)" required />
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-regular fa-magnifying-glass" style="font-size:12px;"></i>
+                Tra cứu
+            </button>
+        </form>
+    </div>
+
+    @if (Model.SDT != null)
+    {
+        <div style="margin-top:2rem;">
+            @if (!Model.DanhSachDon.Any())
+            {
+                <div style="text-align:center; padding:2.5rem; color:var(--c-ink-3);">
+                    <i class="fa-regular fa-file-lines" style="font-size:2rem; margin-bottom:.75rem; display:block;"></i>
+                    Không tìm thấy đơn hàng nào khớp với: <strong>@Model.SDT</strong>.
+                    <p style="font-size:.875rem; margin-top:.5rem;">Vui lòng kiểm tra lại thông tin hoặc liên hệ hỗ trợ.</p>
+                </div>
+            }
+            else
+            {
+                <p style="font-size:.875rem; color:var(--c-ink-2); margin-bottom:1rem;">
+                    Tìm thấy <strong>@Model.DanhSachDon.Count</strong> đơn với số <strong>@Model.SDT</strong>
+                </p>
+
+                @foreach (var don in Model.DanhSachDon)
+                {
+                    var badgeClass = don.TrangThai switch {
+                        TrangThaiDon.DaDuyet  => "badge-green",
+                        TrangThaiDon.DangThue => "badge-blue",
+                        TrangThaiDon.DaTra    => "badge-gray",
+                        TrangThaiDon.DaHuy    => "badge-red",
+                        _                     => "badge-amber"
+                    };
+                    var tenXe = don.XeMay?.TenXe ?? "-";
+
+                    <div class="result-card">
+                        <div class="result-row">
+                            <div>
+                                <div class="result-label">Mã đơn</div>
+                                <div class="result-value">#@don.Id</div>
+                            </div>
+                            <span class="badge @badgeClass">@don.TrangThai</span>
+                        </div>
+                        <hr style="border:none; border-top:1px solid var(--c-border); margin:.75rem 0;" />
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.75rem 1.5rem; font-size:.875rem;">
+                            <div>
+                                <div class="result-label" style="margin-bottom:2px;">Tên xe</div>
+                                <div style="font-weight:500;">@tenXe</div>
+                            </div>
+                            <div>
+                                <div class="result-label" style="margin-bottom:2px;">Tổng tiền</div>
+                                <div style="font-weight:600;">@String.Format("{0:N0}", don.TongTien) đ</div>
+                            </div>
+                            <div>
+                                <div class="result-label" style="margin-bottom:2px;">Ngày thuê</div>
+                                <div>@don.NgayThue.ToString("dd/MM/yyyy")</div>
+                            </div>
+                            <div>
+                                <div class="result-label" style="margin-bottom:2px;">Ngày trả</div>
+                                <div>@don.NgayTra.ToString("dd/MM/yyyy")</div>
+                            </div>
+                            <div style="grid-column:span 2;">
+                                <div class="result-label" style="margin-bottom:2px;">Địa chỉ nhận</div>
+                                <div>@don.DiaChiNhan</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,57 @@
+@model Thuexemay.Models.User
+@{
+    ViewData["Title"] = "Thêm người dùng mới";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h1 class="page-title">Thêm người dùng mới</h1>
+        <p class="page-sub">Tạo tài khoản mới cho nhân viên hoặc khách hàng.</p>
+    </div>
+
+    <div class="card">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Họ và tên</label>
+                <input asp-for="Ten" class="form-control" placeholder="Nhập tên người dùng" required />
+                <span asp-validation-for="Ten" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Email</label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="example@email.com" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+                <div class="form-text small text-muted">Mật khẩu mặc định là "User@123" nếu để trống.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small">Số điện thoại</label>
+                <input asp-for="SDT" class="form-control" placeholder="0123 456 789" />
+                <span asp-validation-for="SDT" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold small">Vai trò</label>
+                <select asp-for="Role" class="form-select">
+                    <option value="User" selected>Người dùng (User)</option>
+                    <option value="Admin">Quản trị viên (Admin)</option>
+                </select>
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex; justify-content:flex-end; gap:12px;">
+                <a asp-action="Index" class="btn btn-outline">Hủy bỏ</a>
+                <button type="submit" class="btn btn-primary px-4">Tạo tài khoản</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,794 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dineug/erd-editor/main/json-schema/schema.json",
+  "version": "3.0.0",
+  "settings": {
+    "width": 2000,
+    "height": 2000,
+    "scrollTop": 0,
+    "scrollLeft": -94,
+    "zoomLevel": 1,
+    "show": 439,
+    "database": 4,
+    "databaseName": "",
+    "canvasType": "ERD",
+    "language": 1,
+    "tableNameCase": 4,
+    "columnNameCase": 2,
+    "bracketType": 1,
+    "relationshipDataTypeSync": true,
+    "relationshipOptimization": false,
+    "columnOrder": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "maxWidthComment": -1,
+    "ignoreSaveSettings": 0
+  },
+  "doc": {
+    "tableIds": [
+      "users",
+      "danhmucxes",
+      "xemays",
+      "dondatxes",
+      "thanhtoans",
+      "efmigrations"
+    ],
+    "relationshipIds": [],
+    "indexIds": [],
+    "memoIds": [
+      "memo1"
+    ]
+  },
+  "collections": {
+    "tableEntities": {
+      "users": {
+        "id": "users",
+        "name": "Users",
+        "comment": "Bảng người dùng",
+        "columnIds": [
+          "users_id",
+          "users_ten",
+          "users_email",
+          "users_matkhau",
+          "users_role"
+        ],
+        "seqColumnIds": [
+          "users_id",
+          "users_ten",
+          "users_email",
+          "users_matkhau",
+          "users_role"
+        ],
+        "ui": {
+          "x": 182,
+          "y": 154,
+          "zIndex": 1,
+          "widthName": 60,
+          "widthComment": 98,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548879058,
+          "createAt": 1775548849849
+        }
+      },
+      "danhmucxes": {
+        "id": "danhmucxes",
+        "name": "DanhMucXes",
+        "comment": "Bảng danh mục xe",
+        "columnIds": [
+          "dmx_id",
+          "dmx_tendanhmuc"
+        ],
+        "seqColumnIds": [
+          "dmx_id",
+          "dmx_tendanhmuc"
+        ],
+        "ui": {
+          "x": 626,
+          "y": 19,
+          "zIndex": 2,
+          "widthName": 76,
+          "widthComment": 106,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548876774,
+          "createAt": 1775548849849
+        }
+      },
+      "xemays": {
+        "id": "xemays",
+        "name": "XeMays",
+        "comment": "Bảng xe máy",
+        "columnIds": [
+          "xm_id",
+          "xm_tenxe",
+          "xm_gia",
+          "xm_hinhanh"
+        ],
+        "seqColumnIds": [
+          "xm_id",
+          "xm_tenxe",
+          "xm_gia",
+          "xm_hinhanh"
+        ],
+        "ui": {
+          "x": 185,
+          "y": 337,
+          "zIndex": 3,
+          "widthName": 60,
+          "widthComment": 74,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548873208,
+          "createAt": 1775548849849
+        }
+      },
+      "dondatxes": {
+        "id": "dondatxes",
+        "name": "DonDatXes",
+        "comment": "Bảng đơn đặt xe",
+        "columnIds": [
+          "ddx_id",
+          "ddx_tenxe",
+          "ddx_gia",
+          "ddx_hinhanh",
+          "ddx_tenkhach",
+          "ddx_sdt",
+          "ddx_diachinhan",
+          "ddx_diachitra",
+          "ddx_payment",
+          "ddx_trangthai"
+        ],
+        "seqColumnIds": [
+          "ddx_id",
+          "ddx_tenxe",
+          "ddx_gia",
+          "ddx_hinhanh",
+          "ddx_tenkhach",
+          "ddx_sdt",
+          "ddx_diachinhan",
+          "ddx_diachitra",
+          "ddx_payment",
+          "ddx_trangthai"
+        ],
+        "ui": {
+          "x": 625,
+          "y": 307,
+          "zIndex": 4,
+          "widthName": 65,
+          "widthComment": 94,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548866724,
+          "createAt": 1775548849849
+        }
+      },
+      "thanhtoans": {
+        "id": "thanhtoans",
+        "name": "ThanhToans",
+        "comment": "Bảng thanh toán",
+        "columnIds": [
+          "tt_id",
+          "tt_dondatxeid",
+          "tt_sotien",
+          "tt_phuongthuc"
+        ],
+        "seqColumnIds": [
+          "tt_id",
+          "tt_dondatxeid",
+          "tt_sotien",
+          "tt_phuongthuc"
+        ],
+        "ui": {
+          "x": 627,
+          "y": 147,
+          "zIndex": 5,
+          "widthName": 70,
+          "widthComment": 95,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548870692,
+          "createAt": 1775548849849
+        }
+      },
+      "efmigrations": {
+        "id": "efmigrations",
+        "name": "__EFMigrationsHistory",
+        "comment": "Bảng lịch sử migration của EF",
+        "columnIds": [
+          "efm_migrationid",
+          "efm_productversion"
+        ],
+        "seqColumnIds": [
+          "efm_migrationid",
+          "efm_productversion"
+        ],
+        "ui": {
+          "x": 186,
+          "y": 26,
+          "zIndex": 6,
+          "widthName": 130,
+          "widthComment": 169,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548892586,
+          "createAt": 1775548849849
+        }
+      }
+    },
+    "tableColumnEntities": {
+      "users_id": {
+        "id": "users_id",
+        "tableId": "users",
+        "name": "Id",
+        "comment": "Khóa chính",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 65,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "users_ten": {
+        "id": "users_ten",
+        "tableId": "users",
+        "name": "Ten",
+        "comment": "Tên người dùng",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 90,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "users_email": {
+        "id": "users_email",
+        "tableId": "users",
+        "name": "Email",
+        "comment": "Email đăng nhập",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 96,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "users_matkhau": {
+        "id": "users_matkhau",
+        "tableId": "users",
+        "name": "MatKhau",
+        "comment": "Mật khẩu (đã hash)",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 111,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "users_role": {
+        "id": "users_role",
+        "tableId": "users",
+        "name": "Role",
+        "comment": "Vai trò (Admin/User)",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 117,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "dmx_id": {
+        "id": "dmx_id",
+        "tableId": "danhmucxes",
+        "name": "Id",
+        "comment": "Khóa chính",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 65,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "dmx_tendanhmuc": {
+        "id": "dmx_tendanhmuc",
+        "tableId": "danhmucxes",
+        "name": "TenDanhMuc",
+        "comment": "Tên danh mục xe",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 76,
+          "widthComment": 98,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "xm_id": {
+        "id": "xm_id",
+        "tableId": "xemays",
+        "name": "Id",
+        "comment": "Khóa chính",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 65,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "xm_tenxe": {
+        "id": "xm_tenxe",
+        "tableId": "xemays",
+        "name": "TenXe",
+        "comment": "Tên xe",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "xm_gia": {
+        "id": "xm_gia",
+        "tableId": "xemays",
+        "name": "Gia",
+        "comment": "Giá thuê xe",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 65,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "xm_hinhanh": {
+        "id": "xm_hinhanh",
+        "tableId": "xemays",
+        "name": "HinhAnh",
+        "comment": "Đường dẫn hình ảnh",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 116,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_id": {
+        "id": "ddx_id",
+        "tableId": "dondatxes",
+        "name": "Id",
+        "comment": "Khóa chính",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 65,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_tenxe": {
+        "id": "ddx_tenxe",
+        "tableId": "dondatxes",
+        "name": "TenXe",
+        "comment": "Tên xe đặt",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 61,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_gia": {
+        "id": "ddx_gia",
+        "tableId": "dondatxes",
+        "name": "Gia",
+        "comment": "Giá xe",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 60,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_hinhanh": {
+        "id": "ddx_hinhanh",
+        "tableId": "dondatxes",
+        "name": "HinhAnh",
+        "comment": "Hình ảnh xe",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 68,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_tenkhach": {
+        "id": "ddx_tenkhach",
+        "tableId": "dondatxes",
+        "name": "TenKhach",
+        "comment": "Tên khách hàng",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 91,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_sdt": {
+        "id": "ddx_sdt",
+        "tableId": "dondatxes",
+        "name": "SDT",
+        "comment": "Số điện thoại",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 76,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_diachinhan": {
+        "id": "ddx_diachinhan",
+        "tableId": "dondatxes",
+        "name": "DiaChiNhan",
+        "comment": "Địa chỉ nhận xe",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 69,
+          "widthComment": 88,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_diachitra": {
+        "id": "ddx_diachitra",
+        "tableId": "dondatxes",
+        "name": "DiaChiTra",
+        "comment": "Địa chỉ trả xe",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 76,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_payment": {
+        "id": "ddx_payment",
+        "tableId": "dondatxes",
+        "name": "Payment",
+        "comment": "Phương thức thanh toán",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 137,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "ddx_trangthai": {
+        "id": "ddx_trangthai",
+        "tableId": "dondatxes",
+        "name": "TrangThai",
+        "comment": "Trạng thái đơn",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "N''",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 84,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "tt_id": {
+        "id": "tt_id",
+        "tableId": "thanhtoans",
+        "name": "Id",
+        "comment": "Khóa chính",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 65,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "tt_dondatxeid": {
+        "id": "tt_dondatxeid",
+        "tableId": "thanhtoans",
+        "name": "DonDatXeId",
+        "comment": "Khóa ngoại đến DonDatXes",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 70,
+          "widthComment": 157,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "tt_sotien": {
+        "id": "tt_sotien",
+        "tableId": "thanhtoans",
+        "name": "SoTien",
+        "comment": "Số tiền thanh toán",
+        "dataType": "INT",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 60,
+          "widthComment": 105,
+          "widthDataType": 60,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "tt_phuongthuc": {
+        "id": "tt_phuongthuc",
+        "tableId": "thanhtoans",
+        "name": "PhuongThuc",
+        "comment": "Phương thức thanh toán",
+        "dataType": "NVARCHAR(MAX)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 73,
+          "widthComment": 137,
+          "widthDataType": 103,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "efm_migrationid": {
+        "id": "efm_migrationid",
+        "tableId": "efmigrations",
+        "name": "MigrationId",
+        "comment": "Khóa chính",
+        "dataType": "NVARCHAR(150)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 66,
+          "widthComment": 65,
+          "widthDataType": 97,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      },
+      "efm_productversion": {
+        "id": "efm_productversion",
+        "tableId": "efmigrations",
+        "name": "ProductVersion",
+        "comment": "Phiên bản EF",
+        "dataType": "NVARCHAR(32)",
+        "default": "",
+        "options": 0,
+        "ui": {
+          "keys": 0,
+          "widthName": 89,
+          "widthComment": 75,
+          "widthDataType": 92,
+          "widthDefault": 60
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      }
+    },
+    "relationshipEntities": {},
+    "indexEntities": {},
+    "indexColumnEntities": {},
+    "memoEntities": {
+      "memo1": {
+        "id": "memo1",
+        "value": "Hệ thống quản lý thuê xe máy",
+        "ui": {
+          "x": 200,
+          "y": 200,
+          "zIndex": 0,
+          "width": 300,
+          "height": 30,
+          "color": ""
+        },
+        "meta": {
+          "updateAt": 1775548849849,
+          "createAt": 1775548849849
+        }
+      }
+    }
+  }
+}

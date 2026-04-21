@@ -1,0 +1,262 @@
+@using Thuexemay.Models.ViewModels
+@model TrangChuViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@section Styles {
+<style>
+    /* HERO */
+    .hero {
+        border-bottom: 1px solid var(--c-border);
+        padding: 5rem 2rem 4rem;
+        text-align: center;
+        background: var(--c-surface);
+    }
+    .hero-eyebrow {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 12px; border-radius: var(--radius-pill);
+        border: 1px solid var(--c-border-md);
+        font-size: .75rem; font-weight: 500; color: var(--c-ink-2);
+        margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--c-green); display:block; }
+    .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        line-height: 1.1; letter-spacing: -.02em;
+        color: var(--c-ink); margin-bottom: 1.25rem;
+        max-width: 700px; margin-left: auto; margin-right: auto;
+    }
+    .hero-title em { font-style: italic; color: var(--c-ink-2); }
+    .hero-sub {
+        font-size: 1.0625rem; color: var(--c-ink-2);
+        max-width: 480px; margin: 0 auto 2.5rem;
+        line-height: 1.7;
+    }
+    .hero-cta { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+
+    /* TRUST BAR */
+    .trust-bar {
+        border-bottom: 1px solid var(--c-border);
+        background: var(--c-bg);
+        padding: 1rem 2rem;
+        display: flex; align-items: center; justify-content: center;
+        gap: 2.5rem; flex-wrap: wrap;
+    }
+    .trust-item {
+        display: flex; align-items: center; gap: 8px;
+        font-size: .8125rem; color: var(--c-ink-2);
+    }
+    .trust-item i { color: var(--c-ink-3); font-size: 14px; }
+
+    /* SEARCH + FILTER */
+    .filter-bar {
+        background: var(--c-surface); border-bottom: 1px solid var(--c-border);
+        padding: .875rem 2rem;
+        display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+    }
+    .filter-bar-inner { max-width: 1280px; margin: 0 auto; width: 100%; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .search-box {
+        position: relative; flex: 1; min-width: 220px;
+    }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--c-ink-3); font-size: 13px; }
+    .search-box input { padding-left: 36px; }
+    .filter-count { font-size: .8125rem; color: var(--c-ink-3); margin-left: auto; white-space: nowrap; }
+
+    /* XE GRID */
+    .xe-section { max-width: 1280px; margin: 0 auto; padding: 2.5rem 2rem; }
+    .xe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+
+    /* XE CARD */
+    .xe-card {
+        background: var(--c-surface); border: 1px solid var(--c-border);
+        border-radius: var(--radius-xl); overflow: hidden;
+        transition: border-color .2s, box-shadow .2s;
+        display: flex; flex-direction: column;
+    }
+    .xe-card:hover { border-color: var(--c-border-md); box-shadow: var(--shadow-md); }
+    .xe-card-img {
+        aspect-ratio: 16/10; overflow: hidden;
+        background: var(--c-bg);
+    }
+    .xe-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    .xe-card:hover .xe-card-img img { transform: scale(1.04); }
+    .xe-card-body { padding: 1rem 1.25rem 1.25rem; flex: 1; display: flex; flex-direction: column; }
+    .xe-card-name { font-size: .9375rem; font-weight: 600; color: var(--c-ink); letter-spacing: -.01em; }
+    .xe-card-category { font-size: .75rem; color: var(--c-ink-3); margin-top: 2px; }
+    .xe-card-price { margin-top: auto; padding-top: 1rem; display: flex; align-items: flex-end; justify-content: space-between; }
+    .xe-price-value { font-size: 1.125rem; font-weight: 600; color: var(--c-ink); letter-spacing: -.02em; }
+    .xe-price-unit { font-size: .75rem; color: var(--c-ink-3); font-weight: 400; }
+
+    /* HOW IT WORKS */
+    .how-section {
+        border-top: 1px solid var(--c-border);
+        background: var(--c-surface);
+        padding: 4rem 2rem;
+    }
+    .how-inner { max-width: 1000px; margin: 0 auto; }
+    .how-header { text-align: center; margin-bottom: 3rem; }
+    .how-header h2 {
+        font-family: var(--font-display);
+        font-size: 2rem; letter-spacing: -.02em;
+        color: var(--c-ink); margin-bottom: .5rem;
+    }
+    .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+    .how-step { text-align: center; }
+    .how-step-num {
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 1px solid var(--c-border-md);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: .75rem; font-weight: 600; color: var(--c-ink-2);
+        font-variant-numeric: tabular-nums;
+    }
+    .how-step-title { font-size: .9375rem; font-weight: 600; margin-bottom: .375rem; }
+    .how-step-desc { font-size: .8125rem; color: var(--c-ink-2); line-height: 1.6; }
+</style>
+}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-eyebrow">
+        <span></span>
+        Đang hoạt động tại Hồ Chí Minh
+    </div>
+    <h1 class="hero-title">
+        Thuê xe máy <em>nhanh chóng</em><br/>giá minh bạch
+    </h1>
+    <p class="hero-sub">
+        Hơn 50 mẫu xe đa dạng từ xe số, xe ga đến phân khối lớn. Đặt online, nhận xe trong ngày.
+    </p>
+    <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" asp-controller="Xe" asp-action="DanhSach">
+            Xem tất cả xe
+        </a>
+        <a class="btn btn-outline btn-lg" asp-controller="Xe" asp-action="BangGia">
+            Xem bảng giá
+        </a>
+    </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+    <div class="trust-item"><i class="fa-regular fa-circle-check"></i> Bảo hiểm đầy đủ</div>
+    <div class="trust-item"><i class="fa-regular fa-clock"></i> Giao xe trong 2 giờ</div>
+    <div class="trust-item"><i class="fa-regular fa-star"></i> 4.9/5 từ 800+ đánh giá</div>
+    <div class="trust-item"><i class="fa-regular fa-headset"></i> Hỗ trợ 24/7</div>
+    <div class="trust-item"><i class="fa-regular fa-shield"></i> Không phí ẩn</div>
+</div>
+
+<!-- SEARCH + FILTER -->
+<div class="filter-bar" style="position:sticky; top:60px; z-index:90;">
+    <div class="filter-bar-inner">
+        <div class="search-box">
+            <i class="fa-regular fa-magnifying-glass"></i>
+            <input type="search" id="searchInput" class="form-control" placeholder="Tìm xe theo tên..." />
+        </div>
+        <select id="filterSort" class="form-select" style="width:auto; min-width:160px;">
+            <option value="">Sắp xếp mặc định</option>
+            <option value="price-asc">Giá tăng dần</option>
+            <option value="price-desc">Giá giảm dần</option>
+            <option value="name">Theo tên A–Z</option>
+        </select>
+        <span class="filter-count" id="countLabel">@Model.TotalCount xe</span>
+    </div>
+</div>
+
+<!-- XE GRID -->
+<section class="xe-section">
+    <div class="xe-grid" id="xeGrid">
+        @foreach (var xe in Model.DanhSachXe)
+        {
+            <div class="xe-card" data-name="@xe.TenXe.ToLower()" data-price="@xe.GiaTheoNgay">
+                <div class="xe-card-img">
+                    <img src="@Url.Content(xe.HinhAnh)" alt="@xe.TenXe"
+                         onerror="this.src='/img/default-xe.jpg'" loading="lazy" />
+                </div>
+                <div class="xe-card-body">
+                    <div class="xe-card-name">@xe.TenXe</div>
+                    <div class="xe-card-category">Xe cho thuê · ID #@xe.Id</div>
+                    <div class="xe-card-price">
+                        <div>
+                            <div class="xe-price-value">@String.Format("{0:N0}", xe.GiaTheoNgay)</div>
+                            <div class="xe-price-unit">VNĐ / ngày</div>
+                        </div>
+                        <a class="btn btn-primary btn-sm"
+                           asp-controller="Xe" asp-action="DatXe"
+                           asp-route-id="@xe.Id">
+                            Thuê ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.DanhSachXe.Any())
+    {
+        <div style="text-align:center; padding:4rem 0; color:var(--c-ink-3);">
+            <i class="fa-regular fa-motorcycle" style="font-size:2.5rem; margin-bottom:1rem;"></i>
+            <p style="font-size:1rem;">Chưa có xe nào trong danh sách.</p>
+        </div>
+    }
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+    <div class="how-inner">
+        <div class="how-header">
+            <h2>Quy trình thuê xe</h2>
+            <p style="color:var(--c-ink-2); font-size:.9375rem;">Đơn giản, nhanh chóng, minh bạch</p>
+        </div>
+        <div class="how-grid">
+            <div class="how-step">
+                <div class="how-step-num">01</div>
+                <div class="how-step-title">Chọn xe</div>
+                <div class="how-step-desc">Duyệt danh sách, xem hình ảnh và giá thuê theo ngày.</div>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">02</div>
+                <div class="how-step-title">Đặt online</div>
+                <div class="how-step-desc">Điền thông tin, chọn ngày thuê / trả và phương thức thanh toán.</div>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">03</div>
+                <div class="how-step-title">Nhận xe</div>
+                <div class="how-step-desc">Giao xe tận địa chỉ hoặc đến điểm nhận trong 2 giờ sau xác nhận.</div>
+            </div>
+            <div class="how-step">
+                <div class="how-step-num">04</div>
+                <div class="how-step-title">Trả xe</div>
+                <div class="how-step-desc">Trả xe đúng hẹn tại địa điểm đã chọn. Không phí phát sinh ẩn.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+const cards = Array.from(document.querySelectorAll('.xe-card'));
+const grid  = document.getElementById('xeGrid');
+const label = document.getElementById('countLabel');
+
+function render() {
+    const q    = document.getElementById('searchInput').value.toLowerCase().trim();
+    const sort = document.getElementById('filterSort').value;
+
+    let visible = cards.filter(c => !q || c.dataset.name.includes(q));
+
+    if (sort === 'price-asc')  visible.sort((a,b) => +a.dataset.price - +b.dataset.price);
+    if (sort === 'price-desc') visible.sort((a,b) => +b.dataset.price - +a.dataset.price);
+    if (sort === 'name')       visible.sort((a,b) => a.dataset.name.localeCompare(b.dataset.name));
+
+    cards.forEach(c => { c.style.display = 'none'; });
+    visible.forEach(c => { c.style.display = 'flex'; grid.appendChild(c); });
+    label.textContent = visible.length + ' xe';
+}
+
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('filterSort').addEventListener('change', render);
+</script>
+}

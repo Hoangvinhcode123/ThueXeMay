@@ -1,0 +1,148 @@
+@model List<Thuexemay.Models.DonDatXe>
+@{
+    ViewData["Title"] = "Quản lý đơn đặt xe — Admin";
+    Layout = "_AdminLayout";
+}
+
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="h3 mb-0" style="font-family:var(--font-display);">Quản lý Đơn đặt xe</h2>
+        <p class="text-muted">Xem và duyệt danh sách đơn đặt xe từ khách hàng.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="input-group input-group-sm" style="max-width: 300px;">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0" placeholder="Tìm theo tên, SĐT..." id="orderSearch">
+                </div>
+            </div>
+            <div class="col-auto">
+                <select class="form-select form-select-sm" id="statusFilter">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="ChoDuyet">Chờ duyệt</option>
+                    <option value="DangThue">Đang thuê</option>
+                    <option value="DaTra">Đã trả</option>
+                    <option value="DaHuy">Đã hủy</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Xe / Biển số</th>
+                    <th>Ngày thuê - Ngày trả</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var don in Model)
+                {
+                    <tr>
+                        <td class="ps-4">
+                            <span class="fw-bold">#@don.Id</span>
+                            <div class="small text-muted">@don.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold">@don.TenKhach</div>
+                            <div class="small text-muted">@don.SDT</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold">@don.XeMay?.TenXe</div>
+                            <div class="small text-muted">@(don.XeMay?.BienSo ?? "N/A")</div>
+                        </td>
+                        <td>
+                            <div class="small">@don.NgayThue.ToString("dd/MM/yy") - @don.NgayTra.ToString("dd/MM/yy")</div>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-primary">@String.Format("{0:N0}", don.TongTien) đ</span>
+                        </td>
+                        <td>
+                            @if (don.ThanhToan != null)
+                            {
+                                <div class="badge bg-light text-dark border">
+                                    <i class="fa-solid fa-wallet me-1"></i> @don.ThanhToan.PhuongThuc
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">N/A</span>
+                            }
+                        </td>
+                        <td>
+                            @switch (don.TrangThai)
+                            {
+                                case Thuexemay.Models.TrangThaiDon.ChoDuyet:
+                                    <span class="badge bg-warning-subtle text-warning">Chờ duyệt</span>
+                                    break;
+                                case Thuexemay.Models.TrangThaiDon.DangThue:
+                                    <span class="badge bg-info-subtle text-info">Đang thuê</span>
+                                    break;
+                                case Thuexemay.Models.TrangThaiDon.DaTra:
+                                    <span class="badge bg-success-subtle text-success">Đã trả</span>
+                                    break;
+                                case Thuexemay.Models.TrangThaiDon.DaHuy:
+                                    <span class="badge bg-danger-subtle text-danger">Đã hủy</span>
+                                    break;
+                            }
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="ChiTietDon" asp-route-id="@don.Id" class="btn btn-outline-dark" title="Chi tiết">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                
+                                @if (don.TrangThai == Thuexemay.Models.TrangThaiDon.ChoDuyet)
+                                {
+                                    <form asp-action="CapNhatTrangThai" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@don.Id" />
+                                        <input type="hidden" name="trangThai" value="DangThue" />
+                                        <button type="submit" class="btn btn-outline-success" title="Duyệt & Giao xe">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (don.ThanhToan == null || don.ThanhToan.TrangThai != "DaThanhToan")
+                                {
+                                    <form asp-action="XacNhanThanhToan" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@don.Id" />
+                                        <button type="submit" class="btn btn-outline-primary" title="Xác nhận nhận tiền">
+                                            <i class="fa-solid fa-dollar-sign"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-action="XoaDon" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn đơn này?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@don.Id" />
+                                    <button type="submit" class="btn btn-outline-danger" title="Xóa vĩnh viễn">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">Chưa có đơn đặt xe nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

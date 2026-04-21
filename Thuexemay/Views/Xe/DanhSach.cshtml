@@ -1,0 +1,155 @@
+@using Thuexemay.Models
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@model List<Thuexemay.Models.XeMay>
+
+@{
+    ViewData["Title"] = "Danh sách xe";
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetString("role");
+    var isAdmin = userRole == "Admin";
+}
+
+@section Styles {
+<style>
+    .page-header {
+        padding: 3rem 2rem; background: var(--c-surface);
+        border-bottom: 1px solid var(--c-border);
+        text-align: center;
+    }
+    .page-title { font-family: var(--font-display); font-size: 2.5rem; letter-spacing: -.02em; color: var(--c-ink); }
+    .page-desc { font-size: .9375rem; color: var(--c-ink-2); margin-top: .5rem; }
+
+    .list-section { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+
+    /* ADMIN PANEL */
+    .admin-panel {
+        background: var(--c-surface); border: 1px solid var(--c-accent);
+        border-radius: var(--radius-xl); padding: 1.5rem; margin-bottom: 3rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    /* CARD DESIGN */
+    .xe-item {
+        display: flex; gap: 2rem; background: var(--c-surface);
+        border: 1px solid var(--c-border); border-radius: var(--radius-xl);
+        padding: 1.25rem; margin-bottom: 1.5rem;
+        transition: transform .2s, box-shadow .2s;
+    }
+    .xe-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--c-border-md); }
+
+    .xe-img {
+        width: 220px; height: 160px; border-radius: var(--radius-lg);
+        overflow: hidden; background: var(--c-bg); flex-shrink: 0;
+    }
+    .xe-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .xe-content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .xe-name { font-size: 1.25rem; font-weight: 600; color: var(--c-ink); margin-bottom: .25rem; }
+    .xe-price { font-size: 1.0625rem; font-weight: 500; color: var(--c-blue); }
+    .xe-meta { font-size: .8125rem; color: var(--c-ink-3); margin-top: .5rem; display: flex; gap: 1rem; }
+
+    .xe-actions { display: flex; align-items: center; gap: .75rem; }
+
+    @@media (max-width: 640px) {
+        .xe-item { flex-direction: column; gap: 1.25rem; }
+        .xe-img { width: 100%; }
+    }
+</style>
+}
+
+<header class="page-header">
+    <h1 class="page-title">Kho xe máy</h1>
+    <p class="page-desc">Tìm chiếc xe phù hợp cho chuyến đi của bạn</p>
+</header>
+
+<div class="list-section">
+    @if (isAdmin)
+    {
+        <div class="admin-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 style="font-size:1rem; font-weight:600; color:var(--c-accent);">🛠 Quản lý kho xe (Admin)</h3>
+                <span class="badge badge-blue">Factory Pattern Enabled</span>
+            </div>
+            <form asp-action="ThemNhanhFactory" method="post" style="display:flex; gap:.75rem; align-items:flex-end;">
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">Thêm nhanh loại xe</label>
+                    <select name="loai" class="form-select">
+                        <option value="vision">Honda Vision</option>
+                        <option value="airblade">Honda Airblade</option>
+                        <option value="sh">Honda SH 150i</option>
+                        <option value="exciter">Yamaha Exciter</option>
+                        <option value="winner">Honda Winner X</option>
+                        <option value="wave">Honda Wave Alpha</option>
+                        <option value="sirius">Yamaha Sirius</option>
+                        <option value="vespa">Vespa Sprint</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-regular fa-plus" style="font-size:12px;"></i> Thêm nhanh xe mẫu
+                </button>
+            </form>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div style="text-align:center; padding:5rem; background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-xl);">
+            <i class="fa-regular fa-motorcycle" style="font-size:3rem; color:var(--c-ink-3); margin-bottom:1rem;"></i>
+            <p style="color:var(--c-ink-2);">Hiện chưa có xe nào sẵn sàng.</p>
+        </div>
+    }
+    else
+    {
+        <div class="xe-list">
+            @foreach (var xe in Model)
+            {
+                <div class="xe-item">
+                    <div class="xe-img">
+                        <img src="@Url.Content(xe.HinhAnh)" alt="@xe.TenXe" onerror="this.src='/img/default-xe.jpg'" />
+                    </div>
+
+                    <div class="xe-content">
+                        @if (isAdmin)
+                        {
+                            <form asp-action="CapNhatXe" method="post" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                                <input type="hidden" name="id" value="@xe.Id" />
+                                <div class="form-group">
+                                    <label class="form-label">Tên xe</label>
+                                    <input type="text" name="ten" value="@xe.TenXe" class="form-control" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Giá thuê / ngày</label>
+                                    <input type="number" name="giaTheoNgay" value="@xe.GiaTheoNgay" class="form-control" />
+                                </div>
+                                <div style="grid-column:span 2; display:flex; gap:.5rem; margin-top:.5rem;">
+                                    <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                                    <button type="submit" asp-action="XoaXe" asp-route-id="@xe.Id"
+                                            class="btn btn-outline btn-sm"
+                                            onclick="return confirm('Xác nhận xóa xe này?')">Xóa</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <h2 class="xe-name">@xe.TenXe</h2>
+                            <div class="xe-price">@String.Format("{0:N0}", xe.GiaTheoNgay) VNĐ <span style="font-size:.75rem; color:var(--c-ink-3); font-weight:400;">/ ngày</span></div>
+                            <div class="xe-meta">
+                                <span><i class="fa-regular fa-shuttle-van"></i> Còn trống</span>
+                                <span><i class="fa-regular fa-shield-check"></i> Đã kiểm định</span>
+                                <span><i class="fa-regular fa-gas-pump"></i> Full xăng</span>
+                            </div>
+                        }
+                    </div>
+
+                    @if (!isAdmin)
+                    {
+                        <div class="xe-actions">
+                            <a asp-controller="Xe" asp-action="ChiTiet" asp-route-id="@xe.Id" class="btn btn-outline">Chi tiết</a>
+                            <a asp-controller="Xe" asp-action="DatXe" asp-route-id="@xe.Id" class="btn btn-primary">Đặt ngay</a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

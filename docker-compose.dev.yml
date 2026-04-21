@@ -1,0 +1,17 @@
+version: '3.9'
+# Dùng: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  webapp:
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+    volumes:
+      - ./Thuexemay:/src/Thuexemay
+    command: dotnet watch run --project /src/Thuexemay/Thuexemay.csproj
+  adminer:
+    image: adminer:latest
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: sqlserver
+    networks:
+      - thuexemay_net

@@ -1,0 +1,62 @@
+// dot -Tpng ERD_Diagram -o ERD_Diagram.png
+digraph ERD {
+    graph [rankdir=TB bgcolor=white splines=ortho fontname=Arial]
+    node [shape=none fontname=Arial]
+
+    users [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD COLSPAN="2" BGCOLOR="#4472C4"><FONT COLOR="white"><B>Users</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#D9E2F3"><B>Id</B> (PK)</TD><TD>INT</TD></TR>
+    <TR><TD>Ten</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>Email</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>MatKhau</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>Role</TD><TD>NVARCHAR(MAX)</TD></TR>
+    </TABLE>
+    >]
+
+    danhmuc [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD COLSPAN="2" BGCOLOR="#4472C4"><FONT COLOR="white"><B>DanhMucXes</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#D9E2F3"><B>Id</B> (PK)</TD><TD>INT</TD></TR>
+    <TR><TD>TenDanhMuc</TD><TD>NVARCHAR(MAX)</TD></TR>
+    </TABLE>
+    >]
+
+    xe [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD COLSPAN="2" BGCOLOR="#4472C4"><FONT COLOR="white"><B>XeMays</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#D9E2F3"><B>Id</B> (PK)</TD><TD>INT</TD></TR>
+    <TR><TD>TenXe</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>Gia</TD><TD>INT</TD></TR>
+    <TR><TD>HinhAnh</TD><TD>NVARCHAR(MAX)</TD></TR>
+    </TABLE>
+    >]
+
+    don [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD COLSPAN="2" BGCOLOR="#4472C4"><FONT COLOR="white"><B>DonDatXes</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#D9E2F3"><B>Id</B> (PK)</TD><TD>INT</TD></TR>
+    <TR><TD>TenXe</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>Gia</TD><TD>INT</TD></TR>
+    <TR><TD>HinhAnh</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>TenKhach</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>SDT</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>DiaChiNhan</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>DiaChiTra</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>Payment</TD><TD>NVARCHAR(MAX)</TD></TR>
+    <TR><TD>TrangThai</TD><TD>NVARCHAR(MAX)</TD></TR>
+    </TABLE>
+    >]
+
+    tt [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+    <TR><TD COLSPAN="2" BGCOLOR="#4472C4"><FONT COLOR="white"><B>ThanhToans</B></FONT></TD></TR>
+    <TR><TD BGCOLOR="#D9E2F3"><B>Id</B> (PK)</TD><TD>INT</TD></TR>
+    <TR><TD BGCOLOR="#FFF2CC"><B>DonDatXeId</B> (FK)</TD><TD>INT</TD></TR>
+    <TR><TD>SoTien</TD><TD>INT</TD></TR>
+    <TR><TD>PhuongThuc</TD><TD>NVARCHAR(MAX)</TD></TR>
+    </TABLE>
+    >]
+
+    tt -> don [label="DonDatXeId" arrowhead=crow arrowtail=none]
+}

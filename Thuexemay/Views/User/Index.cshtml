@@ -1,0 +1,97 @@
+@* ======================================================
+   Views/User/Index.cshtml — Quản lý người dùng
+======================================================= *@
+@model IEnumerable<Thuexemay.Models.User>
+@{
+    ViewData["Title"] = "Người dùng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1.5rem; gap:1rem; flex-wrap:wrap;">
+    <div>
+        <h1 class="page-title">Người dùng</h1>
+        <p class="page-sub">@Model.Count() tài khoản — @Model.Count(u => u.Role == "Admin") admin, @Model.Count(u => u.Role != "Admin") khách</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">
+        <i class="fa-solid fa-plus" style="font-size:11px;"></i>
+        Thêm người dùng
+    </a>
+</div>
+
+<div style="margin-bottom:1rem;">
+    <input type="search" id="searchUser" class="form-control" placeholder="Tìm theo tên hoặc email..."
+           style="max-width:320px;" />
+</div>
+
+<div class="table-wrap">
+    <table class="table" id="userTable">
+        <thead>
+            <tr>
+                <th>Người dùng</th>
+                <th>Email</th>
+                <th>Vai trò</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var u in Model)
+                {
+                    <tr data-search="@((u.Ten?.ToLower() ?? "")) @((u.Email?.ToLower() ?? ""))">
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:32px; height:32px; border-radius:50%; background:var(--c-accent); color:#fff; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                    @(u.Ten?.Length > 0 ? u.Ten[0].ToString().ToUpper() : "U")
+                                </div>
+                                <div style="font-size:.875rem; font-weight:500;">@u.Ten</div>
+                            </div>
+                        </td>
+                        <td style="font-size:.875rem; color:var(--c-ink-2);">@u.Email</td>
+                        <td>
+                            <span class="badge @(u.Role == "Admin" ? "badge-blue" : "badge-gray")">
+                                @u.Role
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-dark" title="Sửa" asp-action="Edit" asp-route-id="@u.Id">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                @if (u.Role != "Admin")
+                                {
+                                    <form asp-action="Delete" method="post" style="display:inline;" onsubmit="return confirm('Xóa tài khoản @u.Ten?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.Id" />
+                                        <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" style="text-align:center; padding:2.5rem; color:var(--c-ink-3);">
+                        Chưa có người dùng nào.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('searchUser').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#userTable tbody tr[data-search]').forEach(tr => {
+        tr.style.display = !q || tr.dataset.search.includes(q) ? '' : 'none';
+    });
+});
+</script>
+}

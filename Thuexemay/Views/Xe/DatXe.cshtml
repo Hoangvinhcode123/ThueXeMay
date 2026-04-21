@@ -1,0 +1,488 @@
+@model Thuexemay.Models.ViewModels.DatXeViewModel
+@{
+    ViewData["Title"] = "Đặt xe — " + Model.TenXe;
+    var img = Model.HinhAnh ?? "/img/default-xe.jpg";
+}
+
+@section Styles {
+<style>
+    .booking-wrap {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 2rem;
+        max-width: 960px; margin: 2.5rem auto; padding: 0 2rem;
+        align-items: start;
+    }
+    @@media (max-width: 720px) {
+        .booking-wrap { grid-template-columns: 1fr; }
+        .booking-summary { order: -1; }
+    }
+
+    /* Stepper */
+    .stepper {
+        display: flex; align-items: center; gap: 0;
+        margin-bottom: 2rem; padding-bottom: 2rem;
+        border-bottom: 1px solid var(--c-border);
+    }
+    .step-item { display: flex; align-items: center; gap: 8px; }
+    .step-dot {
+        width: 24px; height: 24px; border-radius: 50%;
+        border: 2px solid var(--c-border-md);
+        display: flex; align-items: center; justify-content: center;
+        font-size: .6875rem; font-weight: 600; color: var(--c-ink-3);
+        flex-shrink: 0; transition: all .2s;
+    }
+    .step-dot.done  { background: var(--c-ink); border-color: var(--c-ink); color: #fff; }
+    .step-dot.active { border-color: var(--c-ink); color: var(--c-ink); }
+    .step-label { font-size: .8125rem; color: var(--c-ink-2); }
+    .step-label.active { font-weight: 500; color: var(--c-ink); }
+    .step-line { flex: 1; height: 1px; background: var(--c-border); margin: 0 .75rem; min-width: 24px; }
+
+    /* Form sections */
+    .form-section { margin-bottom: 2rem; }
+    .form-section-title {
+        font-size: .75rem; font-weight: 600; color: var(--c-ink-3);
+        text-transform: uppercase; letter-spacing: .08em;
+        margin-bottom: 1rem; padding-bottom: .625rem;
+        border-bottom: 1px solid var(--c-border);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .875rem; }
+
+    /* Payment options */
+    .payment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .625rem; }
+    .payment-opt { position: relative; }
+    .payment-opt input[type="radio"] { position: absolute; opacity: 0; width: 0; }
+    .payment-opt label {
+        display: flex; flex-direction: column; align-items: center;
+        padding: .875rem .5rem; border: 1px solid var(--c-border-md);
+        border-radius: var(--radius-lg); cursor: pointer;
+        font-size: .8125rem; font-weight: 500; color: var(--c-ink-2);
+        gap: 6px; transition: all .15s; text-align: center;
+    }
+    .payment-opt label i { font-size: 1.25rem; color: var(--c-ink-3); }
+    .payment-opt input:checked + label {
+        border-color: var(--c-ink); background: var(--c-bg);
+        color: var(--c-ink);
+    }
+    .payment-opt input:checked + label i { color: var(--c-ink); }
+
+    /* Summary card */
+    .booking-summary .card { position: sticky; top: 80px; }
+    .xe-thumb {
+        aspect-ratio: 16/10; border-radius: var(--radius-md);
+        overflow: hidden; background: var(--c-bg); margin-bottom: 1rem;
+    }
+    .xe-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: .875rem; }
+    .sum-row + .sum-row { border-top: 1px solid var(--c-border); }
+    .sum-row.total { padding-top: 12px; font-weight: 600; font-size: 1rem; }
+
+    /* Success */
+    .success-box {
+        text-align: center; padding: 2.5rem 1.5rem; background: var(--c-surface);
+        border: 1px solid var(--c-border); border-radius: var(--radius-xl);
+    }
+    .success-icon {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--c-green-light); color: var(--c-green);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem; margin: 0 auto 1rem;
+    }
+    
+    /* QR Cards */
+    .qr-card {
+        margin-bottom: 2rem; border-radius: 24px; padding: 1.5rem;
+        position: relative; overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .qr-card.bank { background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%); border-top: 4px solid #0054a6; }
+    .qr-card.momo { background: linear-gradient(135deg, #fff0f6 0%, #ffffff 100%); border-top: 4px solid #d82d8b; }
+    
+    .qr-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .qr-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9375rem; }
+    .qr-bank-logo { height: 24px; }
+    
+    .qr-body { background: #fff; padding: 1rem; border-radius: 16px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 1.25rem; }
+    .qr-image { width: 200px; height: 200px; display: block; }
+    
+    .qr-details { text-align: left; background: rgba(255,255,255,0.6); padding: 1rem; border-radius: 12px; font-size: 0.8125rem; line-height: 1.6; }
+    .qr-details p { margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .qr-details strong { color: var(--c-ink); }
+    .qr-details span { color: var(--c-ink-2); font-family: var(--font-mono); font-weight: 500; }
+    
+    .hidden { display: none !important; }
+    .btn-nav-wrap { display: flex; gap: 1rem; margin-top: 1.5rem; }
+</style>
+}
+
+@if (ViewBag.Result != null)
+{
+    <div class="page-wrap-narrow">
+        <div class="success-box">
+            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+            <h2 style="font-family:var(--font-display); font-size:1.75rem; margin-bottom:.5rem;">Đặt xe thành công!</h2>
+            
+            <div style="background:var(--c-bg); padding:1rem; border-radius:var(--radius-lg); margin-bottom:1.5rem; border:1px solid var(--c-border);">
+                <div style="font-size:.75rem; color:var(--c-ink-3); text-transform:uppercase; font-weight:600; margin-bottom:4px;">Thông tin đơn hàng</div>
+                <div style="font-size:1.25rem; font-weight:700; color:var(--c-accent);">#@ViewBag.OrderId — @String.Format("{0:N0}", (decimal)ViewBag.TotalAmount) VNĐ</div>
+            </div>
+
+            @{
+                var paymentMethod = ViewBag.PaymentMethod is PhuongThucTT method ? method : PhuongThucTT.TienMat;
+                var totalAmountInt = (int)(decimal)ViewBag.TotalAmount;
+            }
+
+            @if (paymentMethod == PhuongThucTT.NganHang)
+            {
+                <div class="qr-card bank">
+                    <div class="qr-header">
+                        <div class="qr-brand" style="color:#0054a6;">
+                            <i class="fa-solid fa-building-columns"></i>
+                            CHUYỂN KHOẢN
+                        </div>
+                        <img src="https://img.vietqr.io/image/MB-logo.png" class="qr-bank-logo" alt="MB Bank" />
+                    </div>
+                    
+                    <div class="qr-body">
+                        @{
+                            var bankAccount = "0817713006";
+                            var bankName = "MB";
+                            var accountName = "TRAN DUONG HOANG VINH";
+                            var addInfo = $"GOMOTO {ViewBag.OrderId}";
+                            var vietQrUrl = $"https://img.vietqr.io/image/{bankName}-{bankAccount}-compact.png?amount={totalAmountInt}&addInfo={Uri.EscapeDataString(addInfo)}&accountName={Uri.EscapeDataString(accountName)}";
+                        }
+                        <img src="@vietQrUrl" class="qr-image" alt="QR VietQR" />
+                    </div>
+                    
+                    <div class="qr-details">
+                        <p><strong>Chủ tài khoản:</strong> <span>TRAN DUONG HOANG VINH</span></p>
+                        <p><strong>Số tài khoản:</strong> <span>0817713006</span></p>
+                        <p><strong>Ngân hàng:</strong> <span>MB Bank</span></p>
+                        <p><strong>Số tiền:</strong> <span style="color:var(--c-accent); font-weight:700;">@String.Format("{0:N0}", (decimal)ViewBag.TotalAmount) VNĐ</span></p>
+                        <p><strong>Nội dung:</strong> <span>GOMOTO @ViewBag.OrderId</span></p>
+                    </div>
+                </div>
+            }
+            else if (paymentMethod == PhuongThucTT.Momo)
+            {
+                <div class="qr-card momo">
+                    <div class="qr-header">
+                        <div class="qr-brand" style="color:#d82d8b;">
+                            <i class="fa-solid fa-wallet"></i>
+                            VÍ MOMO
+                        </div>
+                        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" class="qr-bank-logo" alt="Momo" />
+                    </div>
+                    
+                    <div class="qr-body">
+                        @{
+                            var momoData = $"2|99|0817713006|TRAN DUONG HOANG VINH||0|0|{totalAmountInt}|GOMOTO {ViewBag.OrderId}|transfer_myqr";
+                            var qrMomoUrl = "https://quickchart.io/qr?size=250&text=" + Uri.EscapeDataString(momoData);
+                        }
+                        <img src="@qrMomoUrl" class="qr-image" alt="QR Momo" />
+                    </div>
+                    
+                    <div class="qr-details">
+                        <p><strong>Chủ tài khoản:</strong> <span>TRAN DUONG HOANG VINH</span></p>
+                        <p><strong>Số điện thoại:</strong> <span>0817713006</span></p>
+                        <p><strong>Số tiền:</strong> <span style="color:#d82d8b; font-weight:700;">@String.Format("{0:N0}", (decimal)ViewBag.TotalAmount) VNĐ</span></p>
+                        <p><strong>Nội dung:</strong> <span>GOMOTO @ViewBag.OrderId</span></p>
+                    </div>
+                </div>
+            }
+
+            <p style="color:var(--c-ink-2); margin-bottom:2rem;">Sau khi thanh toán, chúng tôi sẽ xác nhận đơn và liên hệ với bạn ngay lập tức.</p>
+            
+            <div style="display:flex; flex-direction:column; gap:.75rem;">
+                <button onclick="window.location.href='@Url.Action("TraCuuDon", new { sdt = Model.SDT })'" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-magnifying-glass me-2"></i> Tôi đã thanh toán — Kiểm tra đơn
+                </button>
+                <a asp-action="TrangChu" class="btn btn-ghost" style="width:100%; justify-content:center;">Quay lại trang chủ</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+<div class="booking-wrap">
+    <!-- LEFT: FORM -->
+    <div>
+        <!-- Stepper -->
+        <div class="stepper">
+            <div class="step-item">
+                <div class="step-dot active">1</div>
+                <div class="step-label active">Thông tin</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item">
+                <div class="step-dot">2</div>
+                <div class="step-label">Lịch thuê</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item">
+                <div class="step-dot">3</div>
+                <div class="step-label">Thanh toán</div>
+            </div>
+        </div>
+
+        <form method="post" id="bookingForm">
+            <input type="hidden" asp-for="XeMayId" />
+            <input type="hidden" asp-for="TenXe" />
+            <input type="hidden" asp-for="HinhAnh" />
+            <input type="hidden" asp-for="GiaTheoNgay" id="hiddenGia" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-4" style="font-size:.8125rem; background:#FEF2F2; padding:12px; border-radius:8px; border:1px solid #FEE2E2;"></div>
+
+            <!-- Bước 1: Thông tin -->
+            <div id="step-content-1">
+                <div class="form-section">
+                    <div class="form-section-title">Thông tin khách hàng</div>
+                    <div style="display:grid; gap:.875rem;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Họ và tên</label>
+                                <input asp-for="TenKhach" id="input-TenKhach" class="form-control" placeholder="Nguyễn Văn A" required />
+                                <span asp-validation-for="TenKhach" class="text-danger" style="font-size:11px;"></span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Số điện thoại</label>
+                                <input asp-for="SDT" id="input-SDT" class="form-control" placeholder="0912 345 678" required />
+                                <span asp-validation-for="SDT" class="text-danger" style="font-size:11px;"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email (để nhận thông báo)</label>
+                            <input asp-for="Email" class="form-control" placeholder="khachhang@email.com" />
+                            <span asp-validation-for="Email" class="text-danger" style="font-size:11px;"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-nav-wrap">
+                    <button type="button" class="btn btn-primary btn-lg" style="flex:1;" onclick="goToStep(2)">
+                        Tiếp tục
+                        <i class="fa-regular fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 2: Lịch thuê -->
+            <div id="step-content-2" class="hidden">
+                <div class="form-section">
+                    <div class="form-section-title">Lịch thuê xe</div>
+                    <div class="form-row" style="margin-bottom:.875rem;">
+                        <div class="form-group">
+                            <label class="form-label">Ngày thuê</label>
+                            <input type="date" asp-for="NgayThue" id="ngayThue" class="form-control" required />
+                            <span asp-validation-for="NgayThue" class="text-danger" style="font-size:11px;"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ngày trả (dự kiến)</label>
+                            <input type="date" asp-for="NgayTra" id="ngayTra" class="form-control" required />
+                            <span asp-validation-for="NgayTra" class="text-danger" style="font-size:11px;"></span>
+                        </div>
+                    </div>
+                    <div id="duration-info" style="display:none; padding:10px 12px; background:var(--c-blue-light); border-radius:var(--radius-md); font-size:.875rem; color:#1D4ED8;">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span id="duration-text"></span>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Địa điểm nhận & trả</div>
+                    <div style="display:grid; gap:.875rem;">
+                        <div class="form-group">
+                            <label class="form-label">Địa chỉ nhận xe</label>
+                            <input asp-for="DiaChiNhan" id="input-DiaChiNhan" class="form-control" placeholder="Số nhà, tên đường, phường, quận..." required />
+                            <div class="form-hint">Giao xe miễn phí trong nội thành.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Địa chỉ trả xe</label>
+                            <input asp-for="DiaChiTra" id="input-DiaChiTra" class="form-control" placeholder="Địa chỉ trả xe" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ghi chú thêm</label>
+                            <textarea asp-for="GhiChu" class="form-control" placeholder="Yêu cầu đặc biệt..." rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-nav-wrap">
+                    <button type="button" class="btn btn-ghost" onclick="goToStep(1)">Quay lại</button>
+                    <button type="button" class="btn btn-primary btn-lg" style="flex:1;" onclick="goToStep(3)">
+                        Tiếp tục
+                        <i class="fa-regular fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 3: Thanh toán -->
+            <div id="step-content-3" class="hidden">
+                <div class="form-section">
+                    <div class="form-section-title">Phương thức thanh toán</div>
+                    <div class="payment-grid">
+                        <div class="payment-opt">
+                            <input type="radio" asp-for="PhuongThucThanhToan" id="pay-momo" value="Momo" />
+                            <label for="pay-momo">
+                                <i class="fa-solid fa-mobile-screen"></i>
+                                Momo
+                            </label>
+                        </div>
+                        <div class="payment-opt">
+                            <input type="radio" asp-for="PhuongThucThanhToan" id="pay-cash" value="TienMat" checked />
+                            <label for="pay-cash">
+                                <i class="fa-regular fa-money-bill-1"></i>
+                                Tiền mặt
+                            </label>
+                        </div>
+                        <div class="payment-opt">
+                            <input type="radio" asp-for="PhuongThucThanhToan" id="pay-bank" value="NganHang" />
+                            <label for="pay-bank">
+                                <i class="fa-regular fa-building-columns"></i>
+                                Ngân hàng
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-nav-wrap">
+                    <button type="button" class="btn btn-ghost" onclick="goToStep(2)">Quay lại</button>
+                    <button type="submit" class="btn btn-primary btn-lg" style="flex:1; background:var(--c-green); border-color:var(--c-green);">
+                        Xác nhận đặt xe
+                        <i class="fa-regular fa-check me-2"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- RIGHT: SUMMARY -->
+    <div class="booking-summary">
+        <div class="card">
+            <div class="xe-thumb">
+                <img src="@Url.Content(img)" alt="@Model.TenXe" onerror="this.src='/img/default-xe.jpg'" />
+            </div>
+            <div style="font-size:.9375rem; font-weight:600; margin-bottom:.25rem;">@Model.TenXe</div>
+            <div style="font-size:.8125rem; color:var(--c-ink-3); margin-bottom:1.25rem;">Gói thuê tiêu chuẩn</div>
+
+            <div>
+                <div class="sum-row">
+                    <span style="color:var(--c-ink-2);">Giá thuê / ngày</span>
+                    <span>@String.Format("{0:N0}", Model.GiaTheoNgay) VNĐ</span>
+                </div>
+                <div class="sum-row">
+                    <span style="color:var(--c-ink-2);">Số ngày</span>
+                    <span id="sum-days">—</span>
+                </div>
+                <div class="sum-row">
+                    <span style="color:var(--c-ink-2);">Giao xe</span>
+                    <span style="color:var(--c-green); font-weight:500;">Miễn phí</span>
+                </div>
+                <div class="sum-row total">
+                    <span>Tổng cộng</span>
+                    <span id="sum-total">—</span>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+            <div style="font-size:.75rem; color:var(--c-ink-3); line-height:1.6;">
+                <i class="fa-regular fa-circle-info" style="margin-right:4px;"></i>
+                Giá đã bao gồm bảo hiểm xe và hỗ trợ kỹ thuật 24/7. Chưa bao gồm xăng.
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+<script>
+const giaTheoNgay = @Model.GiaTheoNgay;
+
+function tinhTien() {
+    const t1 = document.getElementById('ngayThue').value;
+    const t2 = document.getElementById('ngayTra').value;
+    if (!t1 || !t2) return;
+    const d1 = new Date(t1), d2 = new Date(t2);
+    const days = Math.round((d2 - d1) / 86400000);
+    if (days <= 0) {
+        document.getElementById('ngayTra').setCustomValidity('Ngày trả phải sau ngày thuê');
+        return;
+    }
+    document.getElementById('ngayTra').setCustomValidity('');
+    const total = days * giaTheoNgay;
+
+    document.getElementById('sum-days').textContent = days + ' ngày';
+    document.getElementById('sum-total').textContent = total.toLocaleString('vi-VN') + ' VNĐ';
+
+    const info = document.getElementById('duration-info');
+    info.style.display = 'block';
+    document.getElementById('duration-text').textContent =
+        ' Thuê ' + days + ' ngày — tổng ' + total.toLocaleString('vi-VN') + ' VNĐ';
+}
+
+document.getElementById('ngayThue').addEventListener('change', tinhTien);
+document.getElementById('ngayTra').addEventListener('change', tinhTien);
+
+// Multi-step logic
+function goToStep(step) {
+    // Validation
+    if (step === 2) {
+        const name = document.getElementById('input-TenKhach');
+        const phone = document.getElementById('input-SDT');
+        if (!name.value || !phone.value) {
+            name.reportValidity();
+            phone.reportValidity();
+            return;
+        }
+    }
+    if (step === 3) {
+        const d1 = document.getElementById('ngayThue');
+        const d2 = document.getElementById('ngayTra');
+        const dc = document.getElementById('input-DiaChiNhan');
+        if (!d1.value || !d2.value || !dc.value) {
+            d1.reportValidity();
+            d2.reportValidity();
+            dc.reportValidity();
+            return;
+        }
+    }
+
+    // Hide all steps
+    document.getElementById('step-content-1').classList.add('hidden');
+    document.getElementById('step-content-2').classList.add('hidden');
+    document.getElementById('step-content-3').classList.add('hidden');
+
+    // Show target step
+    document.getElementById('step-content-' + step).classList.remove('hidden');
+
+    // Update stepper UI
+    const dots = document.querySelectorAll('.step-dot');
+    const labels = document.querySelectorAll('.step-label');
+
+    dots.forEach((dot, index) => {
+        const i = index + 1;
+        dot.classList.remove('active', 'done');
+        labels[index].classList.remove('active');
+
+        if (i < step) {
+            dot.classList.add('done');
+            dot.innerHTML = '<i class="fa-solid fa-check"></i>';
+        } else if (i === step) {
+            dot.classList.add('active');
+            dot.textContent = i;
+            labels[index].classList.add('active');
+        } else {
+            dot.textContent = i;
+        }
+    });
+}
+
+// Auto-jump to Step 3 if there are server-side errors
+document.addEventListener('DOMContentLoaded', function() {
+    const summary = document.querySelector('[asp-validation-summary="ModelOnly"]');
+    if (summary && summary.innerText.trim() !== "") {
+        goToStep(3);
+    }
+});
+</script>
+}

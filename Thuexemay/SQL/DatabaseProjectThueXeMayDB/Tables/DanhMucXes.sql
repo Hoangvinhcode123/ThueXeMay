@@ -1,0 +1,5 @@
+CREATE TABLE [dbo].[DanhMucXes] (
+    [Id] INT IDENTITY (1, 1) NOT NULL,
+    [TenDanhMuc] NVARCHAR (MAX) NOT NULL,
+    PRIMARY KEY CLUSTERED ([Id] ASC)
+);
